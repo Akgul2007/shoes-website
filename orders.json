@@ -1,0 +1,75 @@
+{
+  "lastOrder": 7,
+  "orders": [
+    {
+      "orderNumber": 1,
+      "name": "КӨК",
+      "price": "6500",
+      "img": "image/shoes3.png",
+      "customerName": "аұгүл",
+      "city": "алматы",
+      "delivery": "courier",
+      "phone": "7478361397"
+    },
+    {
+      "orderNumber": 2,
+      "name": "КӨК",
+      "price": "6500",
+      "img": "image/shoes3.png",
+      "customerName": "оррр",
+      "city": "ррр",
+      "delivery": "courier",
+      "phone": "5223"
+    },
+    {
+      "orderNumber": 3,
+      "name": "КӨК",
+      "price": "6500",
+      "img": "image/shoes3.png",
+      "customerName": "аұгүл",
+      "city": "алматы",
+      "delivery": "courier",
+      "phone": "7478361397"
+    },
+    {
+      "orderNumber": 4,
+      "name": "КӨК",
+      "price": "6500",
+      "img": "image/shoes3.png",
+      "customerName": "аұгүл",
+      "city": "алматы",
+      "delivery": "courier",
+      "phone": "7478361397"
+    },
+    {
+      "orderNumber": 5,
+      "name": "КӨК",
+      "price": "6500",
+      "img": "image/shoes3.png",
+      "customerName": "оррр",
+      "city": "ррр",
+      "delivery": "courier",
+      "phone": "7478361397"
+    },
+    {
+      "orderNumber": 6,
+      "name": "КӨК",
+      "price": "6500",
+      "img": "image/shoes3.png",
+      "customerName": "аұгүл",
+      "city": "алматы",
+      "delivery": "courier",
+      "phone": "7478361397"
+    },
+    {
+      "orderNumber": 7,
+      "name": "КӨК",
+      "price": "6500",
+      "img": "image/shoes3.png",
+      "customerName": "оррр",
+      "city": "алматы",
+      "delivery": "courier",
+      "phone": "7478361397"
+    }
+  ]
+}

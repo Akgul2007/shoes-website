@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказ беру</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .product-info { display: flex; gap: 20px; margin-bottom: 30px; }
+        .product-info img { width: 200px; }
+        .form-group { margin-bottom: 15px; }
+        input, select { padding: 8px; width: 100%; }
+        button { padding: 10px 20px; background: #6c14d0; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h1>Заказ беру</h1>
+
+    <div class="product-info">
+        <img id="product-img" src="" alt="Өнім суреті">
+        <div>
+            <h2 id="product-name"></h2>
+            <p>Бағасы: <span id="product-price"></span> тг</p>
+        </div>
+    </div>
+
+    <form id="order-form">
+        <div class="form-group">
+            <label>Аты-жөніңіз:</label>
+            <input type="text" name="customerName" required>
+        </div>
+
+        <div class="form-group">
+            <label>Қала:</label>
+            <input type="text" name="city" required>
+        </div>
+
+        <div class="form-group">
+            <label>Жеткізу түрі:</label>
+            <select name="delivery" required>
+                <option value="courier">Курьер арқылы</option>
+                <option value="self">Самовывоз</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Телефон нөмірі:</label>
+            <input type="tel" name="phone" required>
+        </div>
+
+        <button type="submit">Kaspi арқылы төлеу</button>
+    </form>
+
+    <script>
+        // URL-дан параметрлерді алу
+        const params = new URLSearchParams(window.location.search);
+        const name = params.get('name');
+        const price = params.get('price');
+        const img = params.get('img');
+
+        // Өнім мәліметін автоматты толтыру
+        document.getElementById('product-name').textContent = name;
+        document.getElementById('product-price').textContent = price;
+        document.getElementById('product-img').src = img;
+
+        // Форманы жіберу
+        document.getElementById('order-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const customerName = this.customerName.value;
+            const city = this.city.value;
+            const delivery = this.delivery.value;
+            const phone = this.phone.value;
+
+            // Серверге POST сұраныс жіберу
+            try {
+                const response = await fetch('http://localhost:3000/order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        productName: name,
+                        productPrice: price,
+                        customerName,
+                        city,
+                        delivery,
+                        phone
+                    })
+                });
+
+                const data = await response.json();
+
+                alert(`Заказ берілді!\nЗаказ нөмірі: ${data.orderNumber}\nKaspi нөмірі: ${data.kaspiNumber} (Ақгүл Д)\nӨнім: ${name}\nБағасы: ${price} тг\nАты: ${customerName}\nҚала: ${city}\nЖеткізу: ${delivery}\nТелефон: ${phone}\nАқшаны көрсетілген Kaspi нөміріне салыңыз, міндетті түрде заказдық номерін комментарияға белгілеңіз.`);
+
+            } catch (err) {
+                console.error(err);
+                alert('Қате орын алды, қайтадан көріңіз');
+            }
+        });
+    </script>
+
+</body>
+</html>
