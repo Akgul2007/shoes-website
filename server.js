@@ -1,67 +1,80 @@
-const express = require("express");
-const bodyParser = require("body-parser");
-const nodemailer = require("nodemailer");
-const cors = require("cors");
+// server.js
+const express = require('express');
+const nodemailer = require('nodemailer');
+const bodyParser = require('body-parser');
+const cors = require('cors');
 
 const app = express();
-const PORT = 3000;
-
 app.use(cors());
 app.use(bodyParser.json());
-app.use(express.static(__dirname)); // order.html ашылуы үшін
 
-// Gmail конфигурациясы
+// Nodemailer конфигурациясы (Vercel Environment Variables қолдансаңыз)
 const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: "СІЗДІҢ_GMAIL@GMAIL.COM", // осында өз gmail енгізесіз
-    pass: "APP_PASSWORD",           // қосымша пароль (Google Account → Security → App Passwords)
-  },
+    service: 'gmail',
+    auth: {
+        user: process.env.EMAIL || 'akguldemegenova07@gmail.com',
+        pass: process.env.PASS || 'YOUR_GOOGLE_APP_PASSWORD'
+    }
 });
 
-// Заказ қабылдау
-app.post("/order", async (req, res) => {
-  const { productName, productPrice, customerName, city, delivery, phone } = req.body;
+// Kaspi нөміріңіз
+const kaspiNumber = '+7-707-640-2007 (Ақгүл Д)';
 
-  const orderNumber = Math.floor(100000 + Math.random() * 900000); // 6 таңбалы заказ нөмірі
-  const kaspiNumber = "8707 123 4567"; // өзіңіздің Kaspi нөміріңізді қойыңыз
+// Заказ нөмірін есептеу
+let orderCounter = 1;
 
-  const mailOptions = {
-    from: "СІЗДІҢ_GMAIL@GMAIL.COM",
-    to: "СІЗДІҢ_GMAIL@GMAIL.COM", // қай поштаға қабылдағыңыз келеді
-    subject: `🆕 Жаңа заказ №${orderNumber}`,
-    text: `
-Жаңа заказ түсті ✅
+// POST /order маршруты
+app.post('/order', async (req, res) => {
+    try {
+        const { productName, productPrice, customerName, city, delivery, phone } = req.body;
 
-Заказ №: ${orderNumber}
-Өнім: ${productName}
-Бағасы: ${productPrice} тг
+        const order = {
+            id: orderCounter++,
+            kaspiNumber,
+            productName,
+            productPrice,
+            customerName,
+            city,
+            delivery,
+            phone,
+            timestamp: new Date().toISOString()
+        };
 
-Аты: ${customerName}
-Қала: ${city}
-Жеткізу: ${delivery}
-Телефон: ${phone}
+        // Email хабарлама
+        const mailOptions = {
+            from: process.env.EMAIL || 'akguldemegenova07@gmail.com',
+            to: process.env.EMAIL || 'akguldemegenova07@gmail.com',
+            subject: `Жаңа заказ №${order.id}`,
+            text: `
+Жаңа заказ келді!
 
-Kaspi нөмір: ${kaspiNumber}
-    `,
-  };
+Өнім: ${order.productName}
+Бағасы: ${order.productPrice} тг
+Аты: ${order.customerName}
+Қала: ${order.city}
+Жеткізу: ${order.delivery}
+Телефон: ${order.phone}
+Kaspi нөмірі: ${order.kaspiNumber}
+Уақыты: ${order.timestamp}
 
-  try {
-    await transporter.sendMail(mailOptions);
-    console.log("📩 Email жіберілді:", orderNumber);
+Ақшаны көрсетілген Kaspi нөміріне салыңыз, міндетті түрде заказдық номерін комментарияға белгілеңіз.
+            `
+        };
 
-    res.json({
-      success: true,
-      orderNumber,
-      kaspiNumber,
-    });
-  } catch (err) {
-    console.error("❌ Email қате:", err);
-    res.status(500).json({ success: false, error: "Email жіберілмеді" });
-  }
+        await transporter.sendMail(mailOptions);
+
+        console.log('🆕 Жаңа заказ келді:', order);
+        console.log('📩 Email жіберілді!');
+
+        res.json({ orderNumber: order.id, kaspiNumber: order.kaspiNumber });
+    } catch (err) {
+        console.error('Email жіберу қатесі:', err);
+        res.status(500).json({ error: 'Email жіберу қатесі' });
+    }
 });
 
-// Серверді қосу
+// Серверді іске қосу
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`✅ Server running: http://localhost:${PORT}`);
+    console.log(`Server running on http://localhost:${PORT}`);
 });
