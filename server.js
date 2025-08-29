@@ -1,80 +1,67 @@
-// server.js
-const express = require('express');
-const nodemailer = require('nodemailer');
-const bodyParser = require('body-parser');
-const cors = require('cors');
+import express from "express";
+import bodyParser from "body-parser";
+import cors from "cors";
+import nodemailer from "nodemailer";
+import multer from "multer";   // ✅ multer қосамыз
 
 const app = express();
+const PORT = 3000;
+
+// Middleware
 app.use(cors());
 app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 
-// Nodemailer конфигурациясы (Vercel Environment Variables қолдансаңыз)
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-        user: process.env.EMAIL || 'akguldemegenova07@gmail.com',
-        pass: process.env.PASS || 'YOUR_GOOGLE_APP_PASSWORD'
-    }
+// multer setup (жүктелген файлты жадыда ұстайды)
+const upload = multer({ storage: multer.memoryStorage() });
+
+// Маршрут заказ үшін
+app.post("/order", upload.single("receipt"), async (req, res) => {
+  const { name, price, img, fullname, phone, address } = req.body;
+  const file = req.file; // ✅ Чек файлын аламыз
+
+  try {
+    let transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: "akguldemegenova07@gmail.com",
+        pass: "yorugmejcrjjrzyo"
+      }
+    });
+
+    let mailOptions = {
+      from: "akguldemegenova07@gmail.com",
+      to: "akguldemegenova07@gmail.com",
+      subject: "🛒 Жаңа заказ түсті!",
+      html: `
+        <h2>Жаңа заказ!</h2>
+        <p><b>Тауар:</b> ${name}</p>
+        <p><b>Бағасы:</b> ${price} ₸</p>
+        <p><b>Сурет:</b> <img src="${img}" width="100"/></p>
+        <hr>
+        <p><b>Аты-жөні:</b> ${fullname}</p>
+        <p><b>Телефон:</b> ${phone}</p>
+        <p><b>Адрес:</b> ${address}</p>
+      `,
+      attachments: file
+        ? [
+            {
+              filename: file.originalname,
+              content: file.buffer
+            }
+          ]
+        : []
+    };
+
+    await transporter.sendMail(mailOptions);
+
+    res.json({ success: true, message: "✅ Заказыңыз қабылданды !" });
+  } catch (error) {
+    console.error("❌ Mail error:", error);
+    res.status(500).json({ success: false, message: "Қате: почта жіберілмеді" });
+  }
 });
 
-// Kaspi нөміріңіз
-const kaspiNumber = '+7-707-640-2007 (Ақгүл Д)';
-
-// Заказ нөмірін есептеу
-let orderCounter = 1;
-
-// POST /order маршруты
-app.post('/order', async (req, res) => {
-    try {
-        const { productName, productPrice, customerName, city, delivery, phone } = req.body;
-
-        const order = {
-            id: orderCounter++,
-            kaspiNumber,
-            productName,
-            productPrice,
-            customerName,
-            city,
-            delivery,
-            phone,
-            timestamp: new Date().toISOString()
-        };
-
-        // Email хабарлама
-        const mailOptions = {
-            from: process.env.EMAIL || 'akguldemegenova07@gmail.com',
-            to: process.env.EMAIL || 'akguldemegenova07@gmail.com',
-            subject: `Жаңа заказ №${order.id}`,
-            text: `
-Жаңа заказ келді!
-
-Өнім: ${order.productName}
-Бағасы: ${order.productPrice} тг
-Аты: ${order.customerName}
-Қала: ${order.city}
-Жеткізу: ${order.delivery}
-Телефон: ${order.phone}
-Kaspi нөмірі: ${order.kaspiNumber}
-Уақыты: ${order.timestamp}
-
-Ақшаны көрсетілген Kaspi нөміріне салыңыз, міндетті түрде заказдық номерін комментарияға белгілеңіз.
-            `
-        };
-
-        await transporter.sendMail(mailOptions);
-
-        console.log('🆕 Жаңа заказ келді:', order);
-        console.log('📩 Email жіберілді!');
-
-        res.json({ orderNumber: order.id, kaspiNumber: order.kaspiNumber });
-    } catch (err) {
-        console.error('Email жіберу қатесі:', err);
-        res.status(500).json({ error: 'Email жіберу қатесі' });
-    }
-});
-
-// Серверді іске қосу
-const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`🚀 Server running on http://localhost:${PORT}`);
 });

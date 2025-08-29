@@ -1,43 +1,88 @@
-<script>
-const params = new URLSearchParams(window.location.search);
-const name = params.get('name');
-const price = params.get('price');
-const img = params.get('img');
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Тапсырыс беру</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f7f7f7; }
+    .container { max-width: 400px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    h1 { text-align: center; }
+    .product { text-align: center; margin-bottom: 20px; }
+    .product img { border-radius: 10px; }
+    form { display: flex; flex-direction: column; gap: 12px; }
+    input, button, textarea { padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; }
+    button { background: green; color: white; border: none; cursor: pointer; transition: 0.3s; }
+    button:hover { background: darkgreen; }
+    .kaspi-box { background: #ffeecf; padding: 10px; border-radius: 5px; margin-top: 15px; font-weight: bold; }
+    #responseMessage { text-align: center; margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🛒 Тапсырыс беру</h1>
+    <div class="product">
+      <img id="productImg" src="" alt="Product" width="200"/>
+      <h2 id="productName"></h2>
+      <p id="productPrice"></p>
+    </div>
 
-document.getElementById('product-name').textContent = name;
-document.getElementById('product-price').textContent = price;
-document.getElementById('product-img').src = img;
+    <!-- Kaspi төлем -->
+    <div class="kaspi-box">
+      💳 Kaspi Gold: <span style="color:red;">+7 777 123 45 67</span><br>
+      ✅ Ақшаны осы номерге жіберіп, чекті жүктеңіз.
+    </div>
 
-document.getElementById('order-form').addEventListener('submit', async function(e) {
-    e.preventDefault();
+    <form id="orderForm" enctype="multipart/form-data">
+      <input type="text" id="fullname" placeholder="Аты-жөніңіз" required />
+      <input type="tel" id="phone" placeholder="Телефон" required />
+      <input type="text" id="address" placeholder="Мекенжай" required />
+      <label>Чек скриншотын жүктеңіз:</label>
+      <input type="file" id="receipt" accept="image/*" required />
+      <button type="submit">Тапсырыс беру</button>
+    </form>
 
-    const customerName = this.customerName.value;
-    const city = this.city.value;
-    const delivery = this.delivery.value;
-    const phone = this.phone.value;
+    <p id="responseMessage"></p>
+  </div>
 
-    try {
-        // Мұндағы URL өзіңіздің Vercel URL болуы керек
-        const response = await fetch('https://stepstyle.vercel.app/order', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                productName: name,
-                productPrice: price,
-                customerName,
-                city,
-                delivery,
-                phone
-            })
+  <script>
+    // URL параметрлерінен тауарды шығару
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("name");
+    const price = params.get("price");
+    const img = params.get("img");
+
+    document.getElementById("productName").innerText = name;
+    document.getElementById("productPrice").innerText = price + " ₸";
+    document.getElementById("productImg").src = img;
+
+    // Форма жіберу
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData();
+      formData.append("name", name);
+      formData.append("price", price);
+      formData.append("img", img);
+      formData.append("fullname", document.getElementById("fullname").value);
+      formData.append("phone", document.getElementById("phone").value);
+      formData.append("address", document.getElementById("address").value);
+      formData.append("receipt", document.getElementById("receipt").files[0]);
+
+      try {
+        const res = await fetch("http://localhost:3000/order", {
+          method: "POST",
+          body: formData
         });
 
-        const data = await response.json();
-
-        alert(`Заказ берілді!\nЗаказ нөмірі: ${data.orderNumber}\nKaspi нөмірі: ${data.kaspiNumber} (Ақгүл Д)\nӨнім: ${name}\nБағасы: ${price} тг\nАты: ${customerName}\nҚала: ${city}\nЖеткізу: ${delivery}\nТелефон: ${phone}\nАқшаны көрсетілген Kaspi нөміріне салыңыз, міндетті түрде заказдық номерін комментарияға белгілеңіз.`);
-
-    } catch (err) {
-        console.error(err);
-        alert('Қате орын алды, қайтадан көріңіз');
-    }
-});
-</script>
+        const data = await res.json();
+        document.getElementById("responseMessage").style.color = "green";
+        document.getElementById("responseMessage").innerText = data.message;
+      } catch (err) {
+        document.getElementById("responseMessage").style.color = "red";
+        document.getElementById("responseMessage").innerText = "❌ Серверге қосыла алмады!";
+      }
+    });
+  </script>
+</body>
+</html>
